@@ -1,7 +1,7 @@
 // Bot speech lines. Edit freely — one entry per line in each array. The store
 // picks one at random when a trigger fires.
 //
-// Triggers (spec §10):
+// Triggers:
 //   check-given     — bot just put you in check
 //   check-received  — you just put the bot in check
 //   big-capture     — a piece worth ≥3 was captured on the last move

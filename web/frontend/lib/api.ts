@@ -1,5 +1,5 @@
 // Thin client for the FastAPI gateway (web/gateway).
-// Contract: spec §16.3.
+// Contract: web/gateway/schemas.py.
 // BASE is empty by default => calls are relative ("/api/..."), same-origin.
 //   prod: Traefik routes <domain>/api/* to the gateway (same origin, no CORS).
 //   dev:  next.config.ts rewrites() proxies /api/* to the gateway at runtime.

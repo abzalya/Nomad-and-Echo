@@ -1,6 +1,5 @@
 // Tiny opening lookup. Matches the longest move-prefix in the table.
-// Enough for the most common openings; deeper detection lands in a follow-up
-// (the spec suggests pulling an ECO package at implementation time).
+// Enough for the most common openings; deeper detection lands in a follow-up.
 
 const OPENINGS: Array<{ moves: string[]; name: string }> = [
   { moves: ["e4", "c6"], name: "Caro-Kann Defense" },

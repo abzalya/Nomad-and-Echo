@@ -10,11 +10,6 @@
 The Welcome modal fires on first visit (gated by `seen_welcome` in
 `localStorage`). The About modal is reachable from the top nav.
 
-In-game design states from the prototype (`idle`, `selected`, `check`,
-`promotion`, `bot-thinking`, `scrub`, `game-over`) are reachable via
-`?state=<name>` on `/play` for visual review. Wiring them to real engine
-responses is the next milestone.
-
 ## Layout
 
 ```
@@ -33,7 +28,7 @@ components/
   SidePanel.tsx     # identity row, speech bubble, opening strip, move list…
   TopNav.tsx
 lib/
-  api.ts            # gateway client (spec §16.3)
+  api.ts            # gateway client
 ```
 
 ## Wired
@@ -45,7 +40,7 @@ lib/
 - Custom promotion popover anchored to the promotion file (design's styling).
 - Gateway integration: `POST /api/bot/move` after every user move; `POST
   /api/hint` from the lightbulb button. Both via `lib/api.ts`.
-- Game store (Zustand, `lib/game.ts`) per spec §16.5. Persists to localStorage
+- Game store (Zustand, `lib/game.ts`). Persists to localStorage
   with `partialize` so refresh resumes the position.
 - Terminal-state detection: checkmate, stalemate, threefold repetition, 50-move
   rule, insufficient material, timeout, resign.
@@ -61,16 +56,9 @@ lib/
 - Settings popover (board theme, piece set placeholder + functional sound /
   dots / coords / auto-queen) persisted via `useSettings`.
 - Welcome modal on first visit, About modal from top nav.
-- Tab title per spec §17 (`Thinking…` / `Your move` / `Game over`).
+- Tab title (`Thinking…` / `Your move` / `Game over`).
 
 ## Backend
 
 This frontend expects the gateway from [web/gateway](../gateway) on
 `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`). Start the stack via:
-
-## Still TODO (post-v1)
-
-- Sound effects (move / capture / check / castle / promote / end).
-- Larger ECO library (currently ~20 openings).
-- Premoves, keyboard board, dark mode (explicitly out of v1 per spec §23).
-

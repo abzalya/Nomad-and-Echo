@@ -6,7 +6,6 @@ __pycache__/
 *.egg-info/
 dist/
 build/
-CLAUDE.md
 .claude/
 .pytest_cache/
 .vscode/

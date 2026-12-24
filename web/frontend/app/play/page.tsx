@@ -130,7 +130,7 @@ function PlayPageInner() {
     return () => window.removeEventListener("keydown", onKey);
   }, [status, history.length, scrubIndex, scrubTo]);
 
-  // Tab title — spec §17.
+  // Tab title.
   useEffect(() => {
     const opName = opponent === "nomad" ? "Nomad" : "Echo";
     let title = "chess-room";
