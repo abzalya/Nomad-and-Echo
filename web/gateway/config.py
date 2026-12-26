@@ -7,8 +7,8 @@ class Settings:
         origins = os.environ.get("CORS_ORIGINS", "http://localhost:3000")
         self.cors_origins: list[str] = [o.strip() for o in origins.split(",") if o.strip()]
 
-        #Unlimited mode → 5000 ms / move.
-        self.unlimited_think_ms: int = int(os.environ.get("UNLIMITED_THINK_MS", "5000"))
+        #Unlimited mode → 4000 ms / move. Under five seconds: after that the page says "Still thinking".
+        self.unlimited_think_ms: int = int(os.environ.get("UNLIMITED_THINK_MS", "4000"))
         #Hint always runs Nomad.
         self.hint_think_ms: int = int(os.environ.get("HINT_THINK_MS", "1500"))
 
