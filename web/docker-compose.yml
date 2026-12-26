@@ -92,6 +92,8 @@ services:
     build:
       context: ./frontend
       dockerfile: dockerfile
+    environment:
+      SITE_URL: "${SITE_URL:-}"
     depends_on:
       gateway:
         condition: service_healthy
