@@ -17,6 +17,7 @@ class MoveResponse(BaseModel):
     eval: Optional[int] = None
     depth: Optional[int] = None
     nodes: Optional[int] = None #positions looked at, Nomad only
+    source: Optional[Literal["book", "maia", "random"]] = None #which part gave the move, Echo only
     time_ms: int
 
 class HintRequest(BaseModel):

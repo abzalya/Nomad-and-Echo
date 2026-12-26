@@ -1,5 +1,5 @@
 #API contract pydantic models for Echo
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 from pydantic import BaseModel, Field
 
 #uci move is 5 chars max (e7e8q), cap loosely
@@ -14,6 +14,7 @@ class MoveResponse(BaseModel):
     san: str
     eval: Optional[int] = None
     depth: Optional[int] = None
+    source: Literal["book", "maia", "random"] #which part of Echo gave the move
     time_ms: int
 
 class HealthResponse(BaseModel):

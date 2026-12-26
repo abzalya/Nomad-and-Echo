@@ -65,7 +65,7 @@ def _pick_move_sync(fen, history) -> dict:
         raise ValueError("no legal moves in this position")
 
     t0 = time.perf_counter()
-    uci, _info = _engine.choose_move(board)
+    uci, info = _engine.choose_move(board)
     elapsed_ms = int((time.perf_counter() - t0) * 1000)
 
     mv = chess.Move.from_uci(uci)
@@ -77,5 +77,7 @@ def _pick_move_sync(fen, history) -> dict:
         "san": board.san(mv),
         "eval": None,
         "depth": None,
+        #info starts with "source=book", "source=maia" or "source=random"
+        "source": info.split()[0].removeprefix("source="),
         "time_ms": elapsed_ms,
     }

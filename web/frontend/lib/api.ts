@@ -22,6 +22,7 @@ export type MoveResponse = {
   eval?: number | null;
   depth?: number | null;
   nodes?: number | null; // positions looked at, Nomad only
+  source?: "book" | "maia" | "random" | null; // which part gave the move, Echo only
   time_ms: number;
 };
 
