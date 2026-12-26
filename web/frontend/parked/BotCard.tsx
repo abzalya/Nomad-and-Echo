@@ -1,6 +1,6 @@
 "use client";
 
-import { BotAvatar, type Bot } from "./SidePanel";
+import type { Opponent as Bot } from "@/lib/api";
 import { IconArrowRight } from "./Icons";
 
 export function BotCard({
@@ -19,7 +19,6 @@ export function BotCard({
   return (
     <div className="bot-card">
       <div className="row gap-16" style={{ alignItems: "center" }}>
-        <BotAvatar bot={bot} size={52} />
         <div className="col gap-4">
           <span className="text-lg weight-500">{title}</span>
           <span className="text-xs subtle mono">

@@ -2,15 +2,17 @@
 
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
+import type { PlayerColor, TimeControl } from "./game";
 
 export type Settings = {
-  boardTheme: "walnut" | "parchment" | "steel";
-  pieceSet: "cburnett" | "merida";
-  sound: boolean;
   showDots: boolean;
   showCoords: boolean;
   autoPromoteQueen: boolean;
-  displayName?: string;
+  // For the next new game.
+  color: PlayerColor | "random";
+  timeControl: TimeControl;
+  customMinutes: number;
+  customIncrement: number;
 };
 
 type SettingsActions = {
@@ -20,16 +22,18 @@ type SettingsActions = {
 export const useSettings = create<Settings & SettingsActions>()(
   persist(
     (set) => ({
-      boardTheme: "walnut",
-      pieceSet: "cburnett",
-      sound: true,
       showDots: true,
-      showCoords: true,
+      showCoords: false,
       autoPromoteQueen: false,
+      color: "w",
+      timeControl: "unlimited",
+      customMinutes: 5,
+      customIncrement: 3,
       set: (key, value) => set({ [key]: value } as Partial<Settings>),
     }),
     {
       name: "chess-room:settings",
+      skipHydration: true,
       storage: createJSONStorage(() => localStorage),
     },
   ),

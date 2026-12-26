@@ -1,0 +1,18 @@
+/* Only what globals.css (the shared identity) does not have. */
+/* Space in the column beside the board comes from its gap. A list has the line length of a paragraph */
+.columns .side p{margin:0}.article ul{max-width:76ch}
+/* Letters and numbers at the edge of the board, an option */
+.board small{position:absolute;font-size:13px;line-height:1;color:var(--ink)}
+.board .rank{left:3px;top:3px}.board .file{right:3px;bottom:3px}
+/* The board is a drag area: do not select it as text */
+.board{user-select:none;-webkit-user-select:none}
+/* The list of moves: a fixed height, three columns, each move is a button */
+.moves>:last-child{height:184px}
+.moves>:last-child>div{display:grid;grid-template-columns:40px 1fr 1fr;line-height:1.75}
+.moves>:last-child>div>span{color:var(--ink-soft)}
+.moves button{all:unset;cursor:pointer;color:var(--link);justify-self:start}
+.moves button:hover{text-decoration:underline}
+.moves [aria-current]{color:var(--ink);font-weight:700}
+.wiki .moves .note{margin:0}
+/* Buttons in the status box */
+.status>.button-row{display:flex;margin-top:10px}

@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
   // environment, so nothing environment-specific is baked into the image.
   // NOTE: rewrites() runs at *build* time, so the destination must be a
   // constant string, not a runtime env var.
+  // The old addresses. The query, such as ?opponent=echo, goes along.
+  async redirects() {
+    return [{ source: "/play", destination: "/", permanent: false }];
+  },
   async rewrites() {
     return [
       { source: "/api/:path*", destination: "http://gateway:8000/api/:path*" },

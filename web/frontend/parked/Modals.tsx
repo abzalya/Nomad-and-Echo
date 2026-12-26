@@ -6,7 +6,6 @@ import {
   IconChevronRight,
   IconX,
 } from "./Icons";
-import { useSettings } from "@/lib/settings";
 
 export function AboutModal({
   variant = "about",
@@ -196,119 +195,5 @@ function AccordionSection({
       </button>
       {open && <div className="acc-body">{children}</div>}
     </section>
-  );
-}
-
-export function SettingsPopover({ onClose }: { onClose: () => void }) {
-  const boardTheme = useSettings((s) => s.boardTheme);
-  const pieceSet = useSettings((s) => s.pieceSet);
-  const sound = useSettings((s) => s.sound);
-  const showDots = useSettings((s) => s.showDots);
-  const showCoords = useSettings((s) => s.showCoords);
-  const autoPromoteQueen = useSettings((s) => s.autoPromoteQueen);
-  const set = useSettings((s) => s.set);
-
-  return (
-    <>
-      <div className="settings-scrim" onClick={onClose} />
-      <div className="settings-popover">
-        <div className="settings-head">
-          <span className="text-sm weight-500">Settings</span>
-          <button
-            className="btn-icon"
-            onClick={onClose}
-            aria-label="Close"
-            type="button"
-          >
-            <IconX size={16} />
-          </button>
-        </div>
-        <SettingRow label="Board theme">
-          <select
-            className="settings-select mono text-xs"
-            value={boardTheme}
-            onChange={(e) =>
-              set("boardTheme", e.target.value as typeof boardTheme)
-            }
-          >
-            <option value="walnut">walnut</option>
-            <option value="parchment">parchment</option>
-            <option value="steel">steel</option>
-          </select>
-        </SettingRow>
-        <SettingRow label="Piece set">
-          <select
-            className="settings-select mono text-xs"
-            value={pieceSet}
-            onChange={(e) =>
-              set("pieceSet", e.target.value as typeof pieceSet)
-            }
-          >
-            <option value="cburnett">cburnett</option>
-            <option value="merida">merida</option>
-          </select>
-        </SettingRow>
-        <SettingToggle
-          label="Sound"
-          value={sound}
-          onChange={(v) => set("sound", v)}
-        />
-        <SettingToggle
-          label="Show legal move dots"
-          value={showDots}
-          onChange={(v) => set("showDots", v)}
-        />
-        <SettingToggle
-          label="Show coordinates"
-          value={showCoords}
-          onChange={(v) => set("showCoords", v)}
-        />
-        <SettingToggle
-          label="Auto-promote to Queen"
-          value={autoPromoteQueen}
-          onChange={(v) => set("autoPromoteQueen", v)}
-        />
-      </div>
-    </>
-  );
-}
-
-function SettingRow({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="setting-row">
-      <span className="text-sm">{label}</span>
-      {children}
-    </div>
-  );
-}
-
-function SettingToggle({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: boolean;
-  onChange: (v: boolean) => void;
-}) {
-  return (
-    <div className="setting-row">
-      <span className="text-sm">{label}</span>
-      <button
-        className={`setting-toggle ${value ? "setting-toggle-on" : ""}`}
-        onClick={() => onChange(!value)}
-        role="switch"
-        aria-checked={value}
-        type="button"
-      >
-        <span className="setting-toggle-dot" />
-      </button>
-    </div>
   );
 }

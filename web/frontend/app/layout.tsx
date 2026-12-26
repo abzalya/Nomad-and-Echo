@@ -1,25 +1,11 @@
 import type { Metadata } from "next";
-import { DM_Sans, DM_Mono } from "next/font/google";
 import "./globals.css";
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-dm-sans",
-  display: "swap",
-});
-
-const dmMono = DM_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-dm-mono",
-  display: "swap",
-});
+import "./chess.css";
 
 export const metadata: Metadata = {
-  title: "chess-room",
+  title: "Nomad and Echo",
   description:
-    "Play chess against a custom engine (Nomad) or a mimic of its developer (Echo).",
+    "Play chess against Nomad, an engine written from scratch in Python, or Echo, a bot built from my own games.",
 };
 
 export default function RootLayout({
@@ -28,8 +14,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${dmMono.variable}`}>
-      <body suppressHydrationWarning>{children}</body>
+    <html lang="en">
+      <body className="wiki">{children}</body>
     </html>
   );
 }

@@ -86,8 +86,6 @@ type GameActions = {
   rematch: () => Promise<void>;
   requestHint: () => Promise<void>;
   turnBoard: () => void;
-  newGame: () => void;
-  discardSaved: () => void;
   scrubTo: (ply: number | null) => void;
   tickClock: () => void;
 };
@@ -536,14 +534,6 @@ export const useGame = create<GameSnapshot>()(
           if (get().history === st.history && get().status === "playing") set(next);
         },
 
-        newGame() {
-          set({ ...initial(), status: "idle" });
-        },
-
-        discardSaved() {
-          set({ ...initial(), status: "idle" });
-        },
-
         turnBoard() {
           set({ turned: !get().turned });
         },
@@ -616,6 +606,9 @@ export const useGame = create<GameSnapshot>()(
         info: s.info,
         turned: s.turned,
       }),
+      // The server renders the start position. The page reads the saved game
+      // after that, so that the two do not disagree.
+      skipHydration: true,
       onRehydrateStorage: () => (state) => {
         if (state) {
           if (!state.initialFen) state.initialFen = INITIAL_FEN;
@@ -643,30 +636,6 @@ export function formatClock(ms: number): string {
 export function legalMovesFrom(fen: string, square: Square): Move[] {
   const chess = new Chess(fen);
   return chess.moves({ square, verbose: true });
-}
-
-export function pieceAt(fen: string, square: Square) {
-  return new Chess(fen).get(square);
-}
-
-export function isInCheck(fen: string): boolean {
-  return new Chess(fen).inCheck();
-}
-
-export function checkedKingSquare(fen: string): Square | null {
-  const chess = new Chess(fen);
-  if (!chess.inCheck()) return null;
-  const turn = chess.turn();
-  const board = chess.board();
-  for (let r = 0; r < 8; r++) {
-    for (let c = 0; c < 8; c++) {
-      const cell = board[r][c];
-      if (cell && cell.type === "k" && cell.color === turn) {
-        return cell.square;
-      }
-    }
-  }
-  return null;
 }
 
 export function lastMoveSquares(history: string[]): { from: Square; to: Square } | null {

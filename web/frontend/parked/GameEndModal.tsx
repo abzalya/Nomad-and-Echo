@@ -1,7 +1,7 @@
 "use client";
 
 import { IconDownload } from "./Icons";
-import type { Bot } from "./SidePanel";
+import type { Opponent as Bot } from "@/lib/api";
 
 export function GameEndModal({
   opponent = "nomad",
