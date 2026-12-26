@@ -2,6 +2,12 @@
 
 A log of what has been done, newest first. Match results are wins - losses - draws. Every match and profile is in `nomad/test/testing.md`.
 
+## 2026-12-26: the site in the shared identity
+- The commit before this work is `81ceb84f1afa06d7f5ae65cd686325895f05154c`.
+- The site is one page now, from the spec `4-chess.md` in the `abzal-identity` skill.
+- Fixed on the way: a stuck game after an error, threefold repetition, the PGN, your own time.
+- The engines did not change. Open points are in `PLANS.md`.
+
 ## 2026-12-24: notes moved
 Project notes, plans and to-do lists now live in `CLAUDE.md`, `PLANS.md` and this file.
 

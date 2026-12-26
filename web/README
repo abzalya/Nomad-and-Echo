@@ -7,6 +7,9 @@ Locally without Docker (3 terminals):
 .\venv\Scripts\python.exe -m uvicorn main:app --app-dir web/echo --port 8002
 .\venv\Scripts\python.exe -m uvicorn main:app --app-dir web/gateway --port 8000
 
-and frontend
+and frontend, on http://localhost:3001
 cd web/frontend
-bun dev
+bun install
+NEXT_PUBLIC_API_URL=http://localhost:8000 bun dev
+
+On a Mac, use venv/bin/python instead of .\venv\Scripts\python.exe.

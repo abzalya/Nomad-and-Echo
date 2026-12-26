@@ -31,13 +31,13 @@ venv/bin/python echo/inspect_book.py stats
 
 ## Site
 - With Docker: `cd web && docker compose up --build`. It needs a Linux lc0 and the Maia weights in `echo/` first. The production command is at the top of `docker-compose.prod.yml`.
-- Without Docker, the commands in `web/README` are for Windows. On this Mac use `venv/bin/python -m uvicorn ...`, after installing the three `web/*/requirements.txt`. For the frontend: `bun install`, then `NEXT_PUBLIC_API_URL=http://localhost:8000 bun dev`. Without that variable, `/api` goes to a host called `gateway`, which only exists inside Docker.
+- Without Docker, the commands in `web/README` are for Windows. On this Mac use `venv/bin/python -m uvicorn ...`, after installing the three `web/*/requirements.txt`. For the frontend: `bun install`, then `NEXT_PUBLIC_API_URL=http://localhost:8000 bun dev`, and open http://localhost:3001. Without that variable, `/api` goes to a host called `gateway`, which only exists inside Docker.
 - The services keep no game state, so a restart can't break a game. Each request has all the moves, and `fen` is the position the game started from, not the current one.
 - Each bot works on one move at a time (a lock). The gateway gives up after the thinking time plus 5 seconds.
 - The browser only calls `/api` on its own address. That way one image works on any domain, and the browser never needs CORS.
 - Pushing to `main` with changes in `web/`, `nomad/` or `echo/` rebuilds all four images and moves `latest`. To roll back, set `TAG=sha-<short hash>`, with the `sha-` prefix.
 - The Echo image that GitHub builds has no lc0, weights or book, so the server has to supply them. Echo's `/health` answers 200 even when Echo failed to start: read the `status` text.
 - Hints always come from Nomad, because Echo's would be bad on purpose.
-- The landing page must not import `lib/game.ts`. It only links to `/play`, so it can be redesigned without risk to the game.
-- Design: light mode only, because the warm cream look is the identity. DM Sans for words, DM Mono for numbers and chess notation. The wordmark is lowercase DM Mono with its second half in the accent colour. No drop shadows, no exclamation marks. `chess-room` is a placeholder name.
-- Board colours are repeated in `globals.css`, `GameBoard.tsx` and `DecorativeBoard.tsx`. Change all three.
+- The site is one page. `web/frontend/parked/` holds the old landing page and the old windows. No page uses them.
+- Design: use the `abzal-identity` skill and its spec for chess. `app/globals.css` is an exact copy of the `identity.css` in that skill, so do not edit it. Styles that only this site needs are in `app/chess.css`. `chess-room` is a placeholder name.
+- `SITE_URL` is the address of the home page. It is read when the server runs, so one image still works on any domain.

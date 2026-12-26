@@ -1,64 +1,41 @@
-# chess-room frontend
+# Nomad and Echo: the site
 
-## Routes
+**The site** is one page on which a visitor plays chess against Nomad or Echo.
 
-- `/` — landing (hero + decorative endgame board + Nomad/Echo cards)
-- `/play` — setup panel + dimmed board; clicking **Start game** flips to the
-  in-game layout (identity rows, board, side panel with speech bubble, opening
-  strip, move list, action row, footer)
+| | |
+| --- | --- |
+| Written in | TypeScript, Next.js, chess.js, zustand |
+| Look | The `abzal-identity` skill, spec `4-chess.md` |
+| Needs | The gateway in `web/gateway`, which talks to Nomad and Echo |
+| Runs on | http://localhost:3001 in development |
 
-The Welcome modal fires on first visit (gated by `seen_welcome` in
-`localStorage`). The About modal is reachable from the top nav.
+## Use it
 
-## Layout
+1. Start Nomad, Echo and the gateway. The commands are in `web/README`.
+2. Run `bun install`.
+3. Run `NEXT_PUBLIC_API_URL=http://localhost:8000 bun dev`.
 
-```
-app/
-  layout.tsx        # DM Sans + DM Mono via next/font; binds --font-* vars
-  globals.css       # design tokens + all component styles (verbatim port)
-  page.tsx          # landing
-  play/page.tsx     # /play — setup view + in-game view
-components/
-  Board.tsx         # placeholder board (Unicode glyphs + design overlays)
-  BotCard.tsx
-  GameEndModal.tsx
-  Icons.tsx         # Lucide-style stroke icons, 1.75px
-  Modals.tsx        # About/Welcome modal + Settings popover
-  PlaySetup.tsx     # opponent / color / time-control / start
-  SidePanel.tsx     # identity row, speech bubble, opening strip, move list…
-  TopNav.tsx
-lib/
-  api.ts            # gateway client
-```
+`SITE_URL` is the address of the home page, for the links at the top. In development it is http://localhost:3000. In production, the page shows the words without links if `SITE_URL` is empty.
 
-## Wired
+`/?opponent=echo` opens the page with Echo. `/#maia` and the other section names open the article. `/play` sends old links to the page.
 
-- Real chess via `chess.js` + `react-chessboard`, themed to the design palette
-  (square colours, last-move/selected/check overlays, legal dots, capture rings,
-  hint highlight).
-- Drag-and-drop **and** click-click move input.
-- Custom promotion popover anchored to the promotion file (design's styling).
-- Gateway integration: `POST /api/bot/move` after every user move; `POST
-  /api/hint` from the lightbulb button. Both via `lib/api.ts`.
-- Game store (Zustand, `lib/game.ts`). Persists to localStorage
-  with `partialize` so refresh resumes the position.
-- Terminal-state detection: checkmate, stalemate, threefold repetition, 50-move
-  rule, insufficient material, timeout, resign.
-- Timed clocks: countdown driven by a 250ms interval, low-time turns red,
-  timeout ends the game.
-- Takeback (drops user + bot plies), resign, rematch (swaps colour), new game,
-  PGN download.
-- Move scrubbing: click a move in the list to view the historical position;
-  board becomes non-interactive; "return to live" pill appears.
-- Speech bubble triggers (game start, check given/received, big capture, end).
-- Opening name strip via a small ECO subset (`lib/openings.ts`); hides when no
-  match.
-- Settings popover (board theme, piece set placeholder + functional sound /
-  dots / coords / auto-queen) persisted via `useSettings`.
-- Welcome modal on first visit, About modal from top nav.
-- Tab title (`Thinking…` / `Your move` / `Game over`).
+## Files
 
-## Backend
+| File | Use |
+| --- | --- |
+| `app/page.tsx` | The page. The server renders it for each request, because it reads `SITE_URL`. |
+| `app/globals.css` | An exact copy of the shared identity. Do not edit it. |
+| `app/chess.css` | The few styles that the identity does not have. |
+| `components/ChessPage.tsx` | The tabs. It also loads the saved game or starts a new one. |
+| `components/PlayPanel.tsx` | The board, the status box, the clocks and the three buttons. |
+| `components/ChessBoard.tsx` | The board: click, drag, keyboard. |
+| `components/GameOptions.tsx` | Colour, time, hint, save, resign and settings. |
+| `components/HowItWorks.tsx` | The article. |
+| `lib/game.ts` | The game. It is saved in the browser, so a reload keeps it. |
+| `parked/` | The old landing page, the About and welcome windows and the end-of-game window. No page uses them. |
 
-This frontend expects the gateway from [web/gateway](../gateway) on
-`NEXT_PUBLIC_API_URL` (default `http://localhost:8000`). Start the stack via:
+## Good to know
+
+- `chess.js` decides which moves are legal and when the game ends. The server only gives a move.
+- If the server does not answer, the page keeps the game and shows a button to try again.
+- The clocks start after the first move.
