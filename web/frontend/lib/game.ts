@@ -37,6 +37,8 @@ export type SpeechTrigger =
 
 export type MoveEntry = { uci: string; san: string };
 
+export const BOT_NAME: Record<Bot, string> = { nomad: "Nomad", echo: "Echo" };
+
 type GameState = {
   initialFen: string;
   fen: string;

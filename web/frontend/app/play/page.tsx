@@ -20,6 +20,7 @@ import { GameEndModal } from "@/components/GameEndModal";
 import { IconArrowRight } from "@/components/Icons";
 import { formatClock, describeEnd, useGame } from "@/lib/game";
 import { detectOpening } from "@/lib/openings";
+import { downloadPgn } from "@/lib/pgn";
 
 const WELCOME_KEY = "seen_welcome";
 
@@ -250,7 +251,7 @@ function PlayPageInner() {
                   onRematch={() => rematch()}
                   onNewGame={newGame}
                   onReview={() => setGameEndOpen(false)}
-                  onPgn={() => downloadPgn(moveList.map((m) => m.san), opponent, result)}
+                  onPgn={() => downloadPgn(useGame.getState())}
                 />
               )}
             </div>
@@ -349,39 +350,6 @@ function SetupView({
       />
     </div>
   );
-}
-
-function downloadPgn(
-  sanMoves: string[],
-  opponent: Bot,
-  result: "user" | "bot" | "draw" | null,
-) {
-  const pgnResult =
-    result === "draw" ? "1/2-1/2" : result === "user" ? "1-0" : result === "bot" ? "0-1" : "*";
-  const pairs: string[] = [];
-  for (let i = 0; i < sanMoves.length; i += 2) {
-    const num = i / 2 + 1;
-    const w = sanMoves[i];
-    const b = sanMoves[i + 1];
-    pairs.push(b ? `${num}. ${w} ${b}` : `${num}. ${w}`);
-  }
-  const headers = [
-    '[Event "chess-room"]',
-    `[White "${opponent === "nomad" ? "Nomad" : "Echo"}"]`,
-    `[Black "you"]`,
-    `[Result "${pgnResult}"]`,
-  ].join("\n");
-  const body = pairs.join(" ") + " " + pgnResult;
-  const pgn = `${headers}\n\n${body}\n`;
-  const blob = new Blob([pgn], { type: "application/x-chess-pgn" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `chess-room-${Date.now()}.pgn`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
 }
 
 export default function PlayPage() {
