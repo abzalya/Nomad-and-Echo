@@ -244,7 +244,7 @@ function PlayPageInner() {
               {status === "ended" && gameEndOpen && (
                 <GameEndModal
                   opponent={opponent}
-                  result={describeEnd(result, endReason)}
+                  result={describeEnd(opponent, result, endReason)}
                   moves={Math.ceil(moveList.length / 2)}
                   captures={stats.captures}
                   time={stats.time}

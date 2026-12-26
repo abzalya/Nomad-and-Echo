@@ -3,9 +3,8 @@
 import { Chess, type Move, type Square } from "chess.js";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import { api } from "./api";
+import { api, type MoveResponse, type Opponent as Bot } from "./api";
 import { pickQuip } from "./quips";
-import type { Bot } from "@/components/SidePanel";
 
 export type PlayerColor = "w" | "b";
 export type GameStatus = "idle" | "playing" | "ended";
@@ -37,8 +36,6 @@ export type SpeechTrigger =
 
 export type MoveEntry = { uci: string; san: string };
 
-export const BOT_NAME: Record<Bot, string> = { nomad: "Nomad", echo: "Echo" };
-
 type GameState = {
   initialFen: string;
   fen: string;
@@ -60,6 +57,8 @@ type GameState = {
   selectedSquare: Square | null;
   scrubIndex: number | null;
 
+  info: string; // second line of the status box
+  turned: boolean; // the visitor turned the board
   lastBotMessage: { trigger: SpeechTrigger; text: string } | null;
   hintHighlight: { from: string; to: string } | null;
   pendingPromotion: { from: Square; to: Square } | null;
@@ -84,15 +83,33 @@ type GameActions = {
   takeback: () => void;
   askBot: () => Promise<void>;
   resign: () => void;
-  newGame: () => void;
   rematch: () => Promise<void>;
   requestHint: () => Promise<void>;
+  turnBoard: () => void;
+  newGame: () => void;
+  discardSaved: () => void;
   scrubTo: (ply: number | null) => void;
   tickClock: () => void;
-  discardSaved: () => void;
 };
 
 export type GameSnapshot = GameState & GameActions;
+
+export const BOT_NAME: Record<Bot, string> = { nomad: "Nomad", echo: "Echo" };
+
+// How the bot found its move, in words. Only what the server says.
+function describeReply(res: MoveResponse): string {
+  if (res.source === "book") return "From my opening book.";
+  if (res.source === "maia") return "Answered the way I would.";
+  if (res.source === "random") return "Not in my opening book, so this move is random.";
+  const nodes = res.nodes ? `at ${res.nodes.toLocaleString("en-GB")} positions` : "";
+  const depth = res.depth ? `${res.depth} ${res.depth === 1 ? "ply" : "plies"} ahead` : "";
+  return depth || nodes ? `Looked ${[depth, nodes].filter(Boolean).join(" ")}.` : "";
+}
+
+function describeLength(plies: number): string {
+  const moves = Math.ceil(plies / 2);
+  return `The game had ${moves} ${moves === 1 ? "move" : "moves"}.`;
+}
 
 const presetMs: Record<TimeControl, { base: number; inc: number } | null> = {
   unlimited: null,
@@ -196,6 +213,8 @@ function initial(): GameState {
     lastTickAt: null,
     selectedSquare: null,
     scrubIndex: null,
+    info: "",
+    turned: false,
     lastBotMessage: null,
     hintHighlight: null,
     pendingPromotion: null,
@@ -279,6 +298,7 @@ export const useGame = create<GameSnapshot>()(
             fen: board.fen(),
             history: [...cur.history, res.uci],
             moveList: [...cur.moveList, { uci: res.uci, san: move.san }],
+            info: describeReply(res),
             botThinking: false,
             whiteTimeMs,
             blackTimeMs,
@@ -318,7 +338,8 @@ export const useGame = create<GameSnapshot>()(
             status: "playing",
             lastTickAt: Date.now(),
             startedAt: Date.now(),
-            lastBotMessage: null,
+            // The board stays turned, unless the visitor gets the other colour.
+            turned: get().turned && get().playerColor === playerColor,
           });
           // If user is black, bot moves first.
           if (playerColor === "b") {
@@ -400,6 +421,7 @@ export const useGame = create<GameSnapshot>()(
             fen: chess.fen(),
             history: [...st.history, uci],
             moveList: [...st.moveList, { uci, san: move.san }],
+            info: term ? describeLength(st.history.length + 1) : "",
             selectedSquare: null,
             pendingPromotion: null,
             hintHighlight: null,
@@ -431,17 +453,30 @@ export const useGame = create<GameSnapshot>()(
 
         takeback() {
           const st = get();
-          if (st.status !== "playing") return;
+          if (st.endReason === "resign" || st.endReason === "timeout") {
+            set({ info: "This game is over. Start a new one." });
+            return;
+          }
           const left = pliesAfterTakeback(st);
-          if (left === null) return;
+          if (left === null) {
+            set({ info: "You have not moved yet, so there is nothing to take back." });
+            return;
+          }
           const newHistory = st.history.slice(0, left);
           const newMoveList = st.moveList.slice(0, left);
           set({
             fen: replay(st.initialFen, newHistory).fen(),
             history: newHistory,
             moveList: newMoveList,
+            status: "playing",
+            result: null,
+            endReason: null,
+            info:
+              st.history.length - left === 2 ? "Took back one move each." : "Took back your move.",
+            lastTickAt: Date.now(),
             selectedSquare: null,
             pendingPromotion: null,
+            hintHighlight: null,
             scrubIndex: null,
             lastBotMessage: null,
             botThinking: false,
@@ -458,14 +493,13 @@ export const useGame = create<GameSnapshot>()(
             status: "ended",
             result: "bot",
             endReason: "resign",
+            info: describeLength(st.history.length),
+            selectedSquare: null,
+            pendingPromotion: null,
             botThinking: false,
             error: null,
             lastBotMessage: makeQuip(st.opponent, "win"),
           });
-        },
-
-        newGame() {
-          set({ ...initial(), status: "idle" });
         },
 
         async rematch() {
@@ -481,29 +515,37 @@ export const useGame = create<GameSnapshot>()(
 
         async requestHint() {
           const st = get();
-          if (st.status !== "playing" || st.botThinking) return;
-          const chess = new Chess(st.fen);
-          if (chess.turn() !== st.playerColor) return;
-          try {
-            const res = await api.hint({
-              fen: st.initialFen,
-              history: st.history,
-            });
-            const from = res.uci.slice(0, 2);
-            const to = res.uci.slice(2, 4);
-            set({ hintHighlight: { from, to } });
-            setTimeout(() => {
-              const cur = get();
-              if (
-                cur.hintHighlight?.from === from &&
-                cur.hintHighlight?.to === to
-              ) {
-                set({ hintHighlight: null });
-              }
-            }, 2000);
-          } catch (err) {
-            set({ error: err instanceof Error ? err.message : String(err) });
+          if (st.status !== "playing") {
+            set({ info: "This game is over, so there is no hint." });
+            return;
           }
+          if (replay(st.initialFen, st.history).turn() !== st.playerColor) return;
+          set({ info: "Nomad is looking for a hint." });
+          let next: Partial<GameState>;
+          try {
+            const res = await api.hint({ fen: st.initialFen, history: st.history });
+            next = {
+              info: `Nomad would play ${res.san}.`,
+              hintHighlight: { from: res.uci.slice(0, 2), to: res.uci.slice(2, 4) },
+              selectedSquare: null,
+            };
+          } catch {
+            next = { info: "Nomad did not give a hint. Your game is still here." };
+          }
+          // The visitor may have moved while Nomad was looking.
+          if (get().history === st.history && get().status === "playing") set(next);
+        },
+
+        newGame() {
+          set({ ...initial(), status: "idle" });
+        },
+
+        discardSaved() {
+          set({ ...initial(), status: "idle" });
+        },
+
+        turnBoard() {
+          set({ turned: !get().turned });
         },
 
         scrubTo(ply) {
@@ -515,8 +557,13 @@ export const useGame = create<GameSnapshot>()(
           if (st.status !== "playing") return;
           if (st.timeControl === "unlimited") return;
           if (st.lastTickAt === null) return;
-          const chess = new Chess(st.fen);
           const now = Date.now();
+          // The clocks wait for the first move.
+          if (st.history.length === 0) {
+            set({ lastTickAt: now });
+            return;
+          }
+          const chess = new Chess(st.fen);
           const delta = now - st.lastTickAt;
           const turn = chess.turn();
           const whiteTimeMs =
@@ -534,6 +581,9 @@ export const useGame = create<GameSnapshot>()(
               status: "ended",
               result: userTimedOut ? "bot" : "user",
               endReason: "timeout",
+              info: describeLength(st.history.length),
+              selectedSquare: null,
+              pendingPromotion: null,
               botThinking: false,
               error: null,
               lastBotMessage: makeQuip(st.opponent, userTimedOut ? "win" : "loss"),
@@ -541,10 +591,6 @@ export const useGame = create<GameSnapshot>()(
             return;
           }
           set({ whiteTimeMs, blackTimeMs, lastTickAt: now });
-        },
-
-        discardSaved() {
-          set({ ...initial(), status: "idle" });
         },
       };
     },
@@ -567,6 +613,8 @@ export const useGame = create<GameSnapshot>()(
         whiteTimeMs: s.whiteTimeMs,
         blackTimeMs: s.blackTimeMs,
         startedAt: s.startedAt,
+        info: s.info,
+        turned: s.turned,
       }),
       onRehydrateStorage: () => (state) => {
         if (state) {
@@ -630,23 +678,29 @@ export function lastMoveSquares(history: string[]): { from: Square; to: Square }
   };
 }
 
+// Who won and how, in one line.
 export function describeEnd(
+  bot: Bot,
   result: "user" | "bot" | "draw" | null,
   reason: EndReason | null,
 ): string {
-  if (!result || !reason) return "";
-  if (reason === "checkmate") {
-    return result === "user" ? "Checkmate. You win." : "Checkmate. You lost.";
+  const winner = result === "user" ? "You win" : `${BOT_NAME[bot]} wins`;
+  switch (reason) {
+    case "checkmate":
+      return `${winner} by checkmate`;
+    case "timeout":
+      return `${winner} on time`;
+    case "resign":
+      return `You resigned. ${winner}`;
+    case "stalemate":
+      return "Draw by stalemate";
+    case "threefold":
+      return "Draw by repetition";
+    case "fifty-move":
+      return "Draw by the fifty-move rule";
+    case "insufficient":
+      return "Draw. Too few pieces are left to win";
+    default:
+      return "Game over";
   }
-  if (reason === "stalemate") return "Draw — stalemate.";
-  if (reason === "threefold") return "Draw — threefold repetition.";
-  if (reason === "fifty-move") return "Draw — 50-move rule.";
-  if (reason === "insufficient") return "Draw — insufficient material.";
-  if (reason === "timeout") {
-    return result === "user" ? "You win on time." : "You lost on time.";
-  }
-  if (reason === "resign") {
-    return result === "user" ? "Bot resigned." : "You resigned.";
-  }
-  return "";
 }

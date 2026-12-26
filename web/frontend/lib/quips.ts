@@ -12,7 +12,7 @@
 // (`start` is intentionally absent — no quip at game start.)
 
 import type { SpeechTrigger } from "./game";
-import type { Bot } from "@/components/SidePanel";
+import type { Opponent as Bot } from "./api";
 
 export const QUIPS: Record<Bot, Record<SpeechTrigger, string[]>> = {
   nomad: {
