@@ -63,6 +63,12 @@ function PlayPageInner() {
   const scrubTo = useGame((s) => s.scrubTo);
   const tickClock = useGame((s) => s.tickClock);
   const discardSaved = useGame((s) => s.discardSaved);
+  const askBot = useGame((s) => s.askBot);
+
+  // The page can load while the bot is to move: ask again.
+  useEffect(() => {
+    askBot();
+  }, [askBot]);
 
   const [aboutOpen, setAboutOpen] = useState(false);
   const [welcomeOpen, setWelcomeOpen] = useState(false);
@@ -278,7 +284,10 @@ function PlayPageInner() {
                 className="text-xs mono"
                 style={{ color: "var(--danger)", padding: "0 16px 12px" }}
               >
-                {error}
+                {error}{" "}
+                <button type="button" onClick={() => askBot()}>
+                  Try again
+                </button>
               </div>
             )}
           </aside>

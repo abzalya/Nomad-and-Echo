@@ -80,6 +80,7 @@ type GameActions = {
   applyPendingPromotion: (piece: "q" | "r" | "b" | "n") => void;
   cancelPromotion: () => void;
   takeback: () => void;
+  askBot: () => Promise<void>;
   resign: () => void;
   newGame: () => void;
   rematch: () => Promise<void>;
@@ -151,6 +152,17 @@ function terminalState(chess: Chess): { reason: EndReason; result: "user" | "bot
   return null;
 }
 
+// Number of moves left after a takeback: the user is to move again, one user
+// move earlier. Null if the user has not moved yet.
+function pliesAfterTakeback(st: GameState): number | null {
+  const whiteStarts = new Chess(st.initialFen).turn() === "w";
+  for (let ply = st.history.length - 1; ply >= 0; ply--) {
+    const mover = (ply % 2 === 0) === whiteStarts ? "w" : "b";
+    if (mover === st.playerColor) return ply;
+  }
+  return null;
+}
+
 const INITIAL_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
 function initial(): GameState {
@@ -184,10 +196,11 @@ function initial(): GameState {
 export const useGame = create<GameSnapshot>()(
   persist(
     (set, get) => {
-      // Apply the bot's move from the gateway response onto current state.
+      // Apply the bot's move from the gateway response onto current state. Safe
+      // to call at any time: it does nothing unless the bot is to move.
       async function requestBotMove() {
         const st = get();
-        if (st.status !== "playing") return;
+        if (st.status !== "playing" || st.botThinking) return;
         const chess = new Chess(st.fen);
         if (chess.turn() === st.playerColor) return;
         set({ botThinking: true, error: null });
@@ -202,25 +215,16 @@ export const useGame = create<GameSnapshot>()(
             opponent: st.opponent,
             think_ms: st.timeControl === "unlimited" ? undefined : 1500,
           });
-          // Re-read state — user may have abandoned while we were waiting.
+          // Re-read state. A new game or a takeback makes a new history array:
+          // then this answer belongs to an old position, so drop it.
           const cur = get();
-          if (cur.status !== "playing") return;
+          if (cur.status !== "playing" || cur.history !== st.history) return;
           const board = new Chess(cur.fen);
           const move = board.move({
             from: res.uci.slice(0, 2),
             to: res.uci.slice(2, 4),
             promotion: res.uci.length === 5 ? (res.uci[4] as "q" | "r" | "b" | "n") : undefined,
           });
-          if (!move) {
-            set({
-              botThinking: false,
-              error: "Engine returned an illegal move.",
-              status: "ended",
-              result: "user",
-              endReason: "resign",
-            });
-            return;
-          }
           const inc = tcMs(cur.timeControl, cur.customMinutes, cur.customIncrement)?.inc ?? 0;
           // Bot just moved → add increment to bot's clock (the side that moved).
           const botColor: PlayerColor = cur.playerColor === "w" ? "b" : "w";
@@ -273,6 +277,7 @@ export const useGame = create<GameSnapshot>()(
             lastBotMessage: speech,
           });
         } catch (err) {
+          if (get().history !== st.history) return;
           set({
             botThinking: false,
             error: err instanceof Error ? err.message : String(err),
@@ -414,15 +419,12 @@ export const useGame = create<GameSnapshot>()(
 
         takeback() {
           const st = get();
-          if (st.status !== "playing" || st.botThinking) return;
+          if (st.status !== "playing") return;
+          const left = pliesAfterTakeback(st);
+          if (left === null) return;
           const replay = new Chess(st.initialFen);
-          // Drop the last two plies (user + bot) when possible; if user is on
-          // move and only one ply exists (i.e. bot moved first because user is
-          // black), drop just that one.
-          const dropCount = st.history.length >= 2 ? 2 : st.history.length;
-          if (dropCount === 0) return;
-          const newHistory = st.history.slice(0, st.history.length - dropCount);
-          const newMoveList = st.moveList.slice(0, st.moveList.length - dropCount);
+          const newHistory = st.history.slice(0, left);
+          const newMoveList = st.moveList.slice(0, left);
           for (const uci of newHistory) {
             replay.move({
               from: uci.slice(0, 2),
@@ -438,8 +440,12 @@ export const useGame = create<GameSnapshot>()(
             pendingPromotion: null,
             scrubIndex: null,
             lastBotMessage: null,
+            botThinking: false,
+            error: null,
           });
         },
+
+        askBot: requestBotMove,
 
         resign() {
           const st = get();
@@ -448,6 +454,8 @@ export const useGame = create<GameSnapshot>()(
             status: "ended",
             result: "bot",
             endReason: "resign",
+            botThinking: false,
+            error: null,
             lastBotMessage: makeQuip(st.opponent, "win"),
           });
         },
@@ -522,6 +530,8 @@ export const useGame = create<GameSnapshot>()(
               status: "ended",
               result: userTimedOut ? "bot" : "user",
               endReason: "timeout",
+              botThinking: false,
+              error: null,
               lastBotMessage: makeQuip(st.opponent, userTimedOut ? "win" : "loss"),
             });
             return;
