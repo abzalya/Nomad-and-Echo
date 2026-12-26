@@ -30,11 +30,16 @@ export type HintRequest = { fen: string; history: string[] };
 export type HintResponse = { uci: string; san: string };
 export type HealthResponse = { status: "ok"; version: string };
 
+// The gateway gives up after the thinking time plus five seconds. This is for a
+// connection that dies without an error.
+const TIMEOUT_MS = 30_000;
+
 async function post<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
