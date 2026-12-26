@@ -14,5 +14,10 @@
 .moves button:hover{text-decoration:underline}
 .moves [aria-current]{color:var(--ink);font-weight:700}
 .wiki .moves .note{margin:0}
-/* Buttons in the status box */
+/* Buttons in the status box, and the rows of options */
 .status>.button-row{display:flex;margin-top:10px}
+.options{align-items:center;gap:14px 24px;margin-bottom:12px}
+.options input[type=number]{width:84px}
+.options>*,.options select{max-width:100%}
+.options input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--link)}
+.options label{min-height:var(--button-height)}

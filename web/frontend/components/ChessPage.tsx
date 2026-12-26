@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { GameOptions } from "./GameOptions";
 import { HowItWorks } from "./HowItWorks";
 import { PlayPanel } from "./PlayPanel";
 import type { Opponent } from "@/lib/api";
@@ -107,6 +108,7 @@ export function ChessPage({ asked }: { asked: Opponent | null }) {
       <main className={article ? "panel article" : "panel"}>
         <section hidden={article}>
           <PlayPanel onNewGame={() => startGame(opponent)} />
+          <GameOptions onNewGame={() => startGame(opponent)} />
         </section>
         <article hidden={!article}>
           <HowItWorks />
