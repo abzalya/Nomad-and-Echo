@@ -152,6 +152,16 @@ function terminalState(chess: Chess): { reason: EndReason; result: "user" | "bot
   return null;
 }
 
+// The game as chess.js knows it. Replays every move, because a board that is
+// built from a FEN has no earlier positions and never sees a repetition.
+export function replay(initialFen: string, history: string[]): Chess {
+  const chess = new Chess(initialFen);
+  for (const uci of history) {
+    chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+  }
+  return chess;
+}
+
 // Number of moves left after a takeback: the user is to move again, one user
 // move earlier. Null if the user has not moved yet.
 function pliesAfterTakeback(st: GameState): number | null {
@@ -219,7 +229,7 @@ export const useGame = create<GameSnapshot>()(
           // then this answer belongs to an old position, so drop it.
           const cur = get();
           if (cur.status !== "playing" || cur.history !== st.history) return;
-          const board = new Chess(cur.fen);
+          const board = replay(cur.initialFen, cur.history);
           const move = board.move({
             from: res.uci.slice(0, 2),
             to: res.uci.slice(2, 4),
@@ -322,7 +332,7 @@ export const useGame = create<GameSnapshot>()(
           const st = get();
           if (st.status !== "playing") return false;
           if (st.scrubIndex !== null) return false;
-          const chess = new Chess(st.fen);
+          const chess = replay(st.initialFen, st.history);
           if (chess.turn() !== st.playerColor) return false;
 
           // Promotion check: if pawn reaching last rank, defer until user picks piece.
@@ -422,18 +432,10 @@ export const useGame = create<GameSnapshot>()(
           if (st.status !== "playing") return;
           const left = pliesAfterTakeback(st);
           if (left === null) return;
-          const replay = new Chess(st.initialFen);
           const newHistory = st.history.slice(0, left);
           const newMoveList = st.moveList.slice(0, left);
-          for (const uci of newHistory) {
-            replay.move({
-              from: uci.slice(0, 2),
-              to: uci.slice(2, 4),
-              promotion: uci.length === 5 ? (uci[4] as "q" | "r" | "b" | "n") : undefined,
-            });
-          }
           set({
-            fen: replay.fen(),
+            fen: replay(st.initialFen, newHistory).fen(),
             history: newHistory,
             moveList: newMoveList,
             selectedSquare: null,
