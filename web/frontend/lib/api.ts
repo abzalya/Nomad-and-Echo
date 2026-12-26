@@ -21,6 +21,7 @@ export type MoveResponse = {
   san: string;
   eval?: number | null;
   depth?: number | null;
+  nodes?: number | null; // positions looked at, Nomad only
   time_ms: number;
 };
 

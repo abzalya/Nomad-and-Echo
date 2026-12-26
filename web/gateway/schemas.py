@@ -16,6 +16,7 @@ class MoveResponse(BaseModel):
     san: str
     eval: Optional[int] = None
     depth: Optional[int] = None
+    nodes: Optional[int] = None #positions looked at, Nomad only
     time_ms: int
 
 class HintRequest(BaseModel):

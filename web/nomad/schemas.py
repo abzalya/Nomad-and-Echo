@@ -15,6 +15,7 @@ class MoveResponse(BaseModel):
     san: str
     eval: Optional[int] = None
     depth: Optional[int] = None
+    nodes: Optional[int] = None #positions looked at in the whole search
     time_ms: int
 
 class HealthResponse(BaseModel):

@@ -68,5 +68,6 @@ def _pick_move_sync(fen, history, think_ms) -> dict:
         "san": board.san(mv),
         "eval": int(info.last_score) if info.last_depth > 0 else None,
         "depth": int(info.last_depth) if info.last_depth > 0 else None,
+        "nodes": int(info.nodes),
         "time_ms": elapsed_ms,
     }
