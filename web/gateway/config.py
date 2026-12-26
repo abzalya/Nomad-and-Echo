@@ -4,7 +4,7 @@ class Settings:
     version: str = "0.1"
 
     def __init__(self) -> None:
-        origins = os.environ.get("CORS_ORIGINS", "http://localhost:3000")
+        origins = os.environ.get("CORS_ORIGINS", "http://localhost:3001")
         self.cors_origins: list[str] = [o.strip() for o in origins.split(",") if o.strip()]
 
         #Unlimited mode → 4000 ms / move. Under five seconds: after that the page says "Still thinking".
