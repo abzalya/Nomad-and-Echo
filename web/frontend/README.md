@@ -11,11 +11,11 @@
 
 ## Use it
 
-1. Start Nomad, Echo and the gateway. The commands are in `web/README`.
+1. Start Nomad, Echo and the gateway. The commands are in `../README.md`, which also tells what to change where.
 2. Run `bun install`.
 3. Run `NEXT_PUBLIC_API_URL=http://localhost:8000 bun dev`.
 
-`SITE_URL` is the address of the home page, for the links at the top. In development it is http://localhost:3000. In production, the page shows the words without links if `SITE_URL` is empty.
+`SITE_URL` is the address of the home page, for the links at the top. In development it is http://localhost:3000. In production it is https://aamirbay.me.
 
 `/?opponent=echo` opens the page with Echo. `/#maia` and the other section names open the article. `/play` sends old links to the page.
 
@@ -29,10 +29,9 @@
 | `components/ChessPage.tsx` | The tabs. It also loads the saved game or starts a new one. |
 | `components/PlayPanel.tsx` | The board, the status box, the clocks and the three buttons. |
 | `components/ChessBoard.tsx` | The board: click, drag, keyboard. |
-| `components/GameOptions.tsx` | Colour, time, hint, save, resign and settings. |
+| `components/GameOptions.tsx` | Colour, time, resign and settings. |
 | `components/HowItWorks.tsx` | The article. |
 | `lib/game.ts` | The game. It is saved in the browser, so a reload keeps it. |
-| `parked/` | The old landing page, the About and welcome windows and the end-of-game window. No page uses them. |
 
 ## Good to know
 
