@@ -31,7 +31,7 @@ venv/bin/python echo/inspect_book.py stats
 
 ## Site
 - With Docker: `cd web && docker compose up --build`. It needs a Linux lc0 and the Maia weights in `echo/` first. The production command is at the top of `docker-compose.prod.yml`.
-- Without Docker, the commands in `web/README` are for Windows. On this Mac use `venv/bin/python -m uvicorn ...`, after installing the three `web/*/requirements.txt`. For the frontend: `bun install`, then `NEXT_PUBLIC_API_URL=http://localhost:8000 bun dev`, and open http://localhost:3001. Without that variable, `/api` goes to a host called `gateway`, which only exists inside Docker.
+- Without Docker, the commands are in `web/README.md`, the user's guide to the site. Without `NEXT_PUBLIC_API_URL`, `/api` goes to a host called `gateway`, which only exists inside Docker.
 - The services keep no game state, so a restart can't break a game. Each request has all the moves, and `fen` is the position the game started from, not the current one.
 - Each bot works on one move at a time (a lock). The gateway gives up after the thinking time plus 5 seconds.
 - The browser only calls `/api` on its own address. That way one image works on any domain, and the browser never needs CORS.
@@ -39,4 +39,4 @@ venv/bin/python echo/inspect_book.py stats
 - The Echo image that GitHub builds has no lc0, weights or book, so the server has to supply them. Echo's `/health` answers 200 even when Echo failed to start: read the `status` text.
 - The site is one page. The old landing page and windows are only in git history.
 - Design: use the `abzal-identity` skill and its spec for chess. `app/globals.css` is an exact copy of the `identity.css` in that skill, so do not edit it. Styles that only this site needs are in `app/chess.css`. `chess-room` is a placeholder name.
-- `SITE_URL` is the address of the home page. It is read when the server runs, so one image still works on any domain.
+- `SITE_URL` is the address of the home page, https://aamirbay.me if it is empty. It is read when the server runs.

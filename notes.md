@@ -2,6 +2,12 @@
 
 A log of what has been done, newest first. Match results are wins - losses - draws. Every match and profile is in `nomad/test/testing.md`.
 
+## 2026-12-29: what stays on the site
+- Kept: clocks, resign, the lines of the bots, the settings, random colour, the names of openings.
+- Removed, and only in git history: the hint (with `/api/hint` and `HINT_THINK_MS`), the button that saves the game, and `web/frontend/parked/`.
+- Nomad stays at "about 1900 Elo" in public texts. Its last match says about 1840.
+- `web/README.md` is the guide to the site.
+
 ## 2026-12-26: the site in the shared identity
 - The commit before this work is `81ceb84f1afa06d7f5ae65cd686325895f05154c`.
 - The site is one page now, from the spec `4-chess.md` in the `abzal-identity` skill.
