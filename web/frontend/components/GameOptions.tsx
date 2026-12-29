@@ -1,7 +1,6 @@
 "use client";
 
 import { useGame, type TimeControl } from "@/lib/game";
-import { downloadPgn } from "@/lib/pgn";
 import { useSettings, type Settings } from "@/lib/settings";
 
 const COLOURS = [
@@ -98,9 +97,6 @@ export function GameOptions({ onNewGame }: { onNewGame: () => void }) {
         A new colour or time starts with the next new game.
       </p>
       <div className="button-row options">
-        <button type="button" className="button" onClick={() => downloadPgn(useGame.getState())}>
-          Save the game
-        </button>
         <button type="button" className="button" onClick={() => resign()}>
           Resign
         </button>
