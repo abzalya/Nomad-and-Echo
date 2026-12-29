@@ -20,14 +20,6 @@ class MoveResponse(BaseModel):
     source: Optional[Literal["book", "maia", "random"]] = None #which part gave the move, Echo only
     time_ms: int
 
-class HintRequest(BaseModel):
-    fen: str
-    history: list[str] = Field(default_factory=list)
-
-class HintResponse(BaseModel):
-    uci: str
-    san: str
-
 class HealthResponse(BaseModel):
     status: Literal["ok"] = "ok"
     version: str

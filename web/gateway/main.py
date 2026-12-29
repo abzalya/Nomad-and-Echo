@@ -7,8 +7,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from config import settings
 from schemas import (
     HealthResponse,
-    HintRequest,
-    HintResponse,
     MoveRequest,
     MoveResponse,
 )
@@ -47,16 +45,6 @@ async def bot_move(req: MoveRequest) -> MoveResponse:
     except (httpx.TimeoutException, httpx.ConnectError) as exc:
         raise HTTPException(status_code=503, detail=f"engine unavailable: {exc}") from exc
     return MoveResponse(**result)
-
-@app.post("/api/hint", response_model=HintResponse)
-async def hint(req: HintRequest) -> HintResponse:
-    try:
-        result = await clients.nomad_move(req.fen, req.history, settings.hint_think_ms)
-    except clients.DownstreamError as exc:
-        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
-    except (httpx.TimeoutException, httpx.ConnectError) as exc:
-        raise HTTPException(status_code=503, detail=f"engine unavailable: {exc}") from exc
-    return HintResponse(uci=result["uci"], san=result["san"])
 
 if __name__ == "__main__":
     import uvicorn

@@ -27,7 +27,6 @@ const CHECKS = [
 export function GameOptions({ onNewGame }: { onNewGame: () => void }) {
   const settings = useSettings();
   const resign = useGame((s) => s.resign);
-  const requestHint = useGame((s) => s.requestHint);
 
   // Colour and time are for the next game. If the visitor has not moved yet,
   // that is this game.
@@ -96,12 +95,9 @@ export function GameOptions({ onNewGame }: { onNewGame: () => void }) {
         )}
       </div>
       <p className="note">
-        A new colour or time starts with the next new game. A hint always comes from Nomad.
+        A new colour or time starts with the next new game.
       </p>
       <div className="button-row options">
-        <button type="button" className="button" onClick={() => requestHint()}>
-          Show a hint
-        </button>
         <button type="button" className="button" onClick={() => downloadPgn(useGame.getState())}>
           Save the game
         </button>

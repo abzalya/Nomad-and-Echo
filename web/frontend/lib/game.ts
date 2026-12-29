@@ -60,7 +60,6 @@ type GameState = {
   info: string; // second line of the status box
   turned: boolean; // the visitor turned the board
   lastBotMessage: { trigger: SpeechTrigger; text: string } | null;
-  hintHighlight: { from: string; to: string } | null;
   pendingPromotion: { from: Square; to: Square } | null;
 
   botThinking: boolean;
@@ -84,7 +83,6 @@ type GameActions = {
   askBot: () => Promise<void>;
   resign: () => void;
   rematch: () => Promise<void>;
-  requestHint: () => Promise<void>;
   turnBoard: () => void;
   scrubTo: (ply: number | null) => void;
   tickClock: () => void;
@@ -214,7 +212,6 @@ function initial(): GameState {
     info: "",
     turned: false,
     lastBotMessage: null,
-    hintHighlight: null,
     pendingPromotion: null,
     botThinking: false,
     error: null,
@@ -422,7 +419,6 @@ export const useGame = create<GameSnapshot>()(
             info: term ? describeLength(st.history.length + 1) : "",
             selectedSquare: null,
             pendingPromotion: null,
-            hintHighlight: null,
             whiteTimeMs,
             blackTimeMs,
             lastTickAt: Date.now(),
@@ -474,7 +470,6 @@ export const useGame = create<GameSnapshot>()(
             lastTickAt: Date.now(),
             selectedSquare: null,
             pendingPromotion: null,
-            hintHighlight: null,
             scrubIndex: null,
             lastBotMessage: null,
             botThinking: false,
@@ -509,29 +504,6 @@ export const useGame = create<GameSnapshot>()(
             customMinutes: st.customMinutes,
             customIncrement: st.customIncrement,
           });
-        },
-
-        async requestHint() {
-          const st = get();
-          if (st.status !== "playing") {
-            set({ info: "This game is over, so there is no hint." });
-            return;
-          }
-          if (replay(st.initialFen, st.history).turn() !== st.playerColor) return;
-          set({ info: "Nomad is looking for a hint." });
-          let next: Partial<GameState>;
-          try {
-            const res = await api.hint({ fen: st.initialFen, history: st.history });
-            next = {
-              info: `Nomad would play ${res.san}.`,
-              hintHighlight: { from: res.uci.slice(0, 2), to: res.uci.slice(2, 4) },
-              selectedSquare: null,
-            };
-          } catch {
-            next = { info: "Nomad did not give a hint. Your game is still here." };
-          }
-          // The visitor may have moved while Nomad was looking.
-          if (get().history === st.history && get().status === "playing") set(next);
         },
 
         turnBoard() {
@@ -615,7 +587,6 @@ export const useGame = create<GameSnapshot>()(
           state.lastTickAt = Date.now();
           state.botThinking = false;
           state.error = null;
-          state.hintHighlight = null;
           state.pendingPromotion = null;
           state.scrubIndex = null;
           state.selectedSquare = null;

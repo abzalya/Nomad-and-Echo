@@ -37,7 +37,6 @@ venv/bin/python echo/inspect_book.py stats
 - The browser only calls `/api` on its own address. That way one image works on any domain, and the browser never needs CORS.
 - Pushing to `main` with changes in `web/`, `nomad/` or `echo/` rebuilds all four images and moves `latest`. To roll back, set `TAG=sha-<short hash>`, with the `sha-` prefix.
 - The Echo image that GitHub builds has no lc0, weights or book, so the server has to supply them. Echo's `/health` answers 200 even when Echo failed to start: read the `status` text.
-- Hints always come from Nomad, because Echo's would be bad on purpose.
 - The site is one page. `web/frontend/parked/` holds the old landing page and the old windows. No page uses them.
 - Design: use the `abzal-identity` skill and its spec for chess. `app/globals.css` is an exact copy of the `identity.css` in that skill, so do not edit it. Styles that only this site needs are in `app/chess.css`. `chess-room` is a placeholder name.
 - `SITE_URL` is the address of the home page. It is read when the server runs, so one image still works on any domain.

@@ -73,7 +73,6 @@ services:
       NOMAD_URL: http://nomad:8001
       ECHO_URL: http://echo:8002
       UNLIMITED_THINK_MS: "${UNLIMITED_THINK_MS:-4000}"
-      HINT_THINK_MS: "${HINT_THINK_MS:-1500}"
       TIMEOUT_SLACK_MS: "${TIMEOUT_SLACK_MS:-5000}"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/api/health').status==200 else 1)"]

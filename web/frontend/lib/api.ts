@@ -26,8 +26,6 @@ export type MoveResponse = {
   time_ms: number;
 };
 
-export type HintRequest = { fen: string; history: string[] };
-export type HintResponse = { uci: string; san: string };
 export type HealthResponse = { status: "ok"; version: string };
 
 // The gateway gives up after the thinking time plus five seconds. This is for a
@@ -55,5 +53,4 @@ export const api = {
     return (await res.json()) as HealthResponse;
   },
   botMove: (req: MoveRequest) => post<MoveResponse>("/api/bot/move", req),
-  hint: (req: HintRequest) => post<HintResponse>("/api/hint", req),
 };

@@ -9,8 +9,6 @@ class Settings:
 
         #Unlimited mode → 4000 ms / move. Under five seconds: after that the page says "Still thinking".
         self.unlimited_think_ms: int = int(os.environ.get("UNLIMITED_THINK_MS", "4000"))
-        #Hint always runs Nomad.
-        self.hint_think_ms: int = int(os.environ.get("HINT_THINK_MS", "1500"))
 
         # Downstream engine URLs
         self.nomad_url: str = os.environ.get("NOMAD_URL", "http://localhost:8001")

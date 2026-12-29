@@ -80,9 +80,6 @@ export function PlayPanel({ onNewGame }: { onNewGame: () => void }) {
     marks[pending.to] = "promotion square";
   } else if (selected) {
     marks[selected] = "selected";
-  } else if (game.hintHighlight && scrubIndex === null) {
-    marks[game.hintHighlight.from] = "hint, from here";
-    marks[game.hintHighlight.to] = "hint, to here";
   } else if (last) {
     marks[last.from] = "last move, from here";
     marks[last.to] = "last move, to here";
