@@ -82,7 +82,6 @@ type GameActions = {
   takeback: () => void;
   askBot: () => Promise<void>;
   resign: () => void;
-  rematch: () => Promise<void>;
   turnBoard: () => void;
   scrubTo: (ply: number | null) => void;
   tickClock: () => void;
@@ -492,17 +491,6 @@ export const useGame = create<GameSnapshot>()(
             botThinking: false,
             error: null,
             lastBotMessage: makeQuip(st.opponent, "win"),
-          });
-        },
-
-        async rematch() {
-          const st = get();
-          await get().startGame({
-            opponent: st.opponent,
-            color: st.playerColor === "w" ? "b" : "w",
-            timeControl: st.timeControl,
-            customMinutes: st.customMinutes,
-            customIncrement: st.customIncrement,
           });
         },
 
